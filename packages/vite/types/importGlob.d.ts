@@ -23,6 +23,10 @@ export interface ImportGlobOptions<
    */
   query?: string | Record<string, string | number | boolean>
   /**
+   * Base path to use for the generated keys.
+   */
+  base?: string
+  /**
    * Search files also inside `node_modules/` and hidden directories (e.g. `.git/`). This might have impact on performance.
    *
    * @default false

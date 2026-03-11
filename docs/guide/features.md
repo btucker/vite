@@ -580,6 +580,28 @@ const modules = import.meta.glob('./dir/*.js', {
 })
 ```
 
+#### Base Path
+
+Use the `base` option to rewrite the generated object keys so they are relative to a different directory than the glob itself:
+
+```ts twoslash
+import 'vite/client'
+// ---cut---
+const modules = import.meta.glob('./dir/*.js', {
+  base: './dir',
+})
+```
+
+```ts
+// code produced by vite:
+const modules = {
+  './bar.js': () => import('./dir/bar.js'),
+  './foo.js': () => import('./dir/foo.js'),
+}
+```
+
+`base` is resolved like the glob specifier itself, and it only affects the generated keys. The matched files and import specifiers are unchanged.
+
 ### Glob Import Caveats
 
 Note that:

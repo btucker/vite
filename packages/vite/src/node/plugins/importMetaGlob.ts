@@ -28,6 +28,7 @@ export interface ParsedImportGlob {
   index: number
   globs: string[]
   globsResolved: string[]
+  base?: string
   isRelative: boolean
   options: ParsedGeneralImportGlobOptions
   start: number
@@ -116,6 +117,7 @@ const objectValuesRE = /\bObject\.values\(\s*$/
 
 const knownOptions = {
   as: ['string'],
+  base: ['string'],
   eager: ['boolean'],
   import: ['string'],
   exhaustive: ['boolean'],
@@ -311,6 +313,9 @@ export async function parseImportGlob(
     const globsResolved = await Promise.all(
       globs.map((glob) => toAbsoluteGlob(glob, root, importer, resolveId)),
     )
+    const base = options.base
+      ? await toAbsoluteGlobBase(options.base, root, importer, resolveId)
+      : undefined
     const isRelative = globs.every((i) => '.!'.includes(i[0]))
     const sliceCode = cleanCode.slice(0, start)
     const onlyKeys = objectKeysRE.test(sliceCode)
@@ -323,6 +328,7 @@ export async function parseImportGlob(
       index,
       globs,
       globsResolved,
+      base,
       isRelative,
       options,
       start,
@@ -406,6 +412,7 @@ export async function transformGlobImport(
       matches.map(
         async ({
           globsResolved,
+          base,
           isRelative,
           options,
           index,
@@ -430,6 +437,12 @@ export async function transformGlobImport(
           const objectProps: string[] = []
           const staticImports: string[] = []
 
+          const toRelativePath = (from: string, to: string) => {
+            let relativePath = relative(from, to)
+            if (relativePath[0] !== '.') relativePath = `./${relativePath}`
+            return relativePath
+          }
+
           const resolvePaths = (file: string) => {
             if (!dir) {
               if (isRelative)
@@ -437,14 +450,19 @@ export async function transformGlobImport(
                   "In virtual modules, all globs must start with '/'",
                 )
               const filePath = `/${relative(root, file)}`
-              return { filePath, importPath: filePath }
+              return {
+                filePath: base ? toRelativePath(base, file) : filePath,
+                importPath: filePath,
+              }
             }
 
             let importPath = relative(dir, file)
             if (importPath[0] !== '.') importPath = `./${importPath}`
 
             let filePath: string
-            if (isRelative) {
+            if (base) {
+              filePath = toRelativePath(base, file)
+            } else if (isRelative) {
               filePath = importPath
             } else {
               filePath = relative(root, file)
@@ -608,6 +626,31 @@ export async function toAbsoluteGlob(
 
   throw new Error(
     `Invalid glob: "${glob}" (resolved: "${resolved}"). It must start with '/' or './'`,
+  )
+}
+
+async function toAbsoluteGlobBase(
+  base: string,
+  root: string,
+  importer: string | undefined,
+  resolveId: IdResolver,
+): Promise<string> {
+  const dir = importer ? dirname(importer) : root
+
+  if (!importer && base[0] === '.') {
+    throw new Error(`Invalid glob base: "${base}". It must start with '/'`)
+  }
+  if (base[0] === '/') return posix.join(root, base.slice(1))
+  if (base.startsWith('./')) return posix.join(dir, base.slice(2))
+  if (base.startsWith('../')) return posix.join(dir, base)
+
+  const resolved = normalizePath((await resolveId(base, importer)) || base)
+  if (isAbsolute(resolved)) {
+    return resolved
+  }
+
+  throw new Error(
+    `Invalid glob base: "${base}" (resolved: "${resolved}"). It must start with '/' or './'`,
   )
 }
 

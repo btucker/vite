@@ -44,6 +44,7 @@ describe('fixture', async () => {
     const root = resolve(__dirname, './fixture-a')
     const code = [
       "import.meta.glob('/modules/*.ts')",
+      "import.meta.glob('/modules/*.ts', { base: '/modules' })",
       "import.meta.glob(['/../fixture-b/*.ts'])",
     ].join('\n')
     expect(
@@ -63,6 +64,20 @@ describe('fixture', async () => {
     } catch (err) {
       expect(err).toMatchInlineSnapshot(
         "[Error: In virtual modules, all globs must start with '/']",
+      )
+    }
+
+    try {
+      await transformGlobImport(
+        "import.meta.glob('/modules/*.ts', { base: './modules' })",
+        'virtual:module',
+        root,
+        resolveId,
+      )
+      expect('no error').toBe('should throw an error')
+    } catch (err) {
+      expect(err).toMatchInlineSnapshot(
+        '[Error: Invalid glob base: "./modules". It must start with \'/\']',
       )
     }
   })

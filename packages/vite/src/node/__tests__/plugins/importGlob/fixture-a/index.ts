@@ -91,6 +91,20 @@ export const customQueryObject = import.meta.glob('./*.ts', {
   },
 })
 
+export const baseRelative = import.meta.glob<ModuleType>('./modules/*.ts', {
+  base: './modules',
+})
+
+export const baseAbsolute = import.meta.glob('/fixture-b/*.ts', {
+  base: '/fixture-b',
+  import: 'default',
+})
+
+export const baseMixedRelative = import.meta.glob(
+  ['./modules/*.ts', '../fixture-b/*.ts'],
+  { base: './modules' },
+)
+
 export const parent = import.meta.glob('../../playground/src/*.ts', {
   query: '?url',
   import: 'default',

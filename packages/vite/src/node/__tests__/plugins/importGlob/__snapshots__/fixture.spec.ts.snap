@@ -77,6 +77,17 @@ export const customQueryObject = /* #__PURE__ */ Object.assign({"./sibling.ts": 
 
 
 });
+export const baseRelative = /* #__PURE__ */ Object.assign({"./a.ts": () => import("./modules/a.ts"),"./b.ts": () => import("./modules/b.ts"),"./index.ts": () => import("./modules/index.ts")
+
+});
+export const baseAbsolute = /* #__PURE__ */ Object.assign({"./a.ts": () => import("../fixture-b/a.ts").then(m => m["default"]),"./b.ts": () => import("../fixture-b/b.ts").then(m => m["default"]),"./index.ts": () => import("../fixture-b/index.ts").then(m => m["default"])
+
+
+});
+export const baseMixedRelative = /* #__PURE__ */ Object.assign({"./a.ts": () => import("./modules/a.ts"),"./b.ts": () => import("./modules/b.ts"),"./index.ts": () => import("./modules/index.ts"),"../../fixture-b/a.ts": () => import("../fixture-b/a.ts"),"../../fixture-b/b.ts": () => import("../fixture-b/b.ts"),"../../fixture-b/index.ts": () => import("../fixture-b/index.ts")
+
+
+});
 export const parent = /* #__PURE__ */ Object.assign({
 
 
@@ -173,6 +184,17 @@ export const customQueryObject = /* #__PURE__ */ Object.assign({"./sibling.ts": 
 
 
 });
+export const baseRelative = /* #__PURE__ */ Object.assign({"./a.ts": () => import("./modules/a.ts"),"./b.ts": () => import("./modules/b.ts"),"./index.ts": () => import("./modules/index.ts")
+
+});
+export const baseAbsolute = /* #__PURE__ */ Object.assign({"./a.ts": () => import("../fixture-b/a.ts").then(m => m["default"]),"./b.ts": () => import("../fixture-b/b.ts").then(m => m["default"]),"./index.ts": () => import("../fixture-b/index.ts").then(m => m["default"])
+
+
+});
+export const baseMixedRelative = /* #__PURE__ */ Object.assign({"./a.ts": () => import("./modules/a.ts"),"./b.ts": () => import("./modules/b.ts"),"./index.ts": () => import("./modules/index.ts"),"../../fixture-b/a.ts": () => import("../fixture-b/a.ts"),"../../fixture-b/b.ts": () => import("../fixture-b/b.ts"),"../../fixture-b/index.ts": () => import("../fixture-b/index.ts")
+
+
+});
 export const parent = /* #__PURE__ */ Object.assign({
 
 
@@ -194,5 +216,6 @@ export const cleverCwd2 = /* #__PURE__ */ Object.assign({"./modules/a.ts": () =>
 
 exports[`fixture > virtual modules 1`] = `
 "/* #__PURE__ */ Object.assign({"/modules/a.ts": () => import("/modules/a.ts"),"/modules/b.ts": () => import("/modules/b.ts"),"/modules/index.ts": () => import("/modules/index.ts")})
+/* #__PURE__ */ Object.assign({"./a.ts": () => import("/modules/a.ts"),"./b.ts": () => import("/modules/b.ts"),"./index.ts": () => import("/modules/index.ts")})
 /* #__PURE__ */ Object.assign({"/../fixture-b/a.ts": () => import("/../fixture-b/a.ts"),"/../fixture-b/b.ts": () => import("/../fixture-b/b.ts"),"/../fixture-b/index.ts": () => import("/../fixture-b/index.ts")})"
 `;
