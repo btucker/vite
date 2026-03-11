@@ -481,6 +481,26 @@ const modules = {
 }
 ```
 
+### Base Path
+
+Use the `base` option to make the returned object keys relative to a different directory than the glob pattern itself:
+
+The `base` value is resolved with the same rules as the glob import specifier.
+
+```ts twoslash
+import 'vite/client'
+// ---cut---
+const modules = import.meta.glob('./dir/**/*.js', { base: './dir' })
+```
+
+```ts
+// code produced by vite
+const modules = {
+  './bar.js': () => import('./dir/bar.js'),
+  './nested/foo.js': () => import('./dir/nested/foo.js'),
+}
+```
+
 #### Named Imports
 
 It's possible to only import parts of the modules with the `import` options.

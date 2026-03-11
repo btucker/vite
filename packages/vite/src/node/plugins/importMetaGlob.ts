@@ -116,6 +116,7 @@ const objectValuesRE = /\bObject\.values\(\s*$/
 
 const knownOptions = {
   as: ['string'],
+  base: ['string'],
   eager: ['boolean'],
   import: ['string'],
   exhaustive: ['boolean'],
@@ -426,29 +427,43 @@ export async function transformGlobImport(
           )
             .filter((file) => file !== id)
             .sort()
+          const resolvedBase = options.base
+            ? await toAbsoluteGlobBase(
+                options.base,
+                root,
+                isVirtual ? undefined : id,
+                resolveId,
+              )
+            : undefined
 
           const objectProps: string[] = []
           const staticImports: string[] = []
 
           const resolvePaths = (file: string) => {
+            let filePath: string
+            let importPath: string
+
             if (!dir) {
               if (isRelative)
                 throw new Error(
                   "In virtual modules, all globs must start with '/'",
                 )
-              const filePath = `/${relative(root, file)}`
-              return { filePath, importPath: filePath }
+              filePath = `/${relative(root, file)}`
+              importPath = filePath
+            } else {
+              importPath = relative(dir, file)
+              if (importPath[0] !== '.') importPath = `./${importPath}`
+
+              if (isRelative) {
+                filePath = importPath
+              } else {
+                filePath = relative(root, file)
+                if (filePath[0] !== '.') filePath = `/${filePath}`
+              }
             }
 
-            let importPath = relative(dir, file)
-            if (importPath[0] !== '.') importPath = `./${importPath}`
-
-            let filePath: string
-            if (isRelative) {
-              filePath = importPath
-            } else {
-              filePath = relative(root, file)
-              if (filePath[0] !== '.') filePath = `/${filePath}`
+            if (resolvedBase) {
+              filePath = getGlobKeyPath(file, resolvedBase)
             }
 
             return { filePath, importPath }
@@ -559,6 +574,11 @@ function lastNthChar(str: string, n: number) {
   return str.charAt(str.length - 1 - n)
 }
 
+function getGlobKeyPath(file: string, base: string) {
+  const filePath = relative(base, file) || '.'
+  return filePath[0] === '.' ? filePath : `./${filePath}`
+}
+
 function globSafeResolvedPath(resolved: string, glob: string) {
   // we have to escape special glob characters in the resolved path, but keep the user specified globby suffix
   // walk back both strings until a character difference is found
@@ -608,6 +628,33 @@ export async function toAbsoluteGlob(
 
   throw new Error(
     `Invalid glob: "${glob}" (resolved: "${resolved}"). It must start with '/' or './'`,
+  )
+}
+
+async function toAbsoluteGlobBase(
+  base: string,
+  root: string,
+  importer: string | undefined,
+  resolveId: IdResolver,
+): Promise<string> {
+  base = slash(base)
+  root = normalizePath(root)
+  if (!importer && base[0] === '.') {
+    throw new Error("In virtual modules, the glob base must start with '/'")
+  }
+
+  const dir = importer ? normalizePath(dirname(importer)) : root
+  if (base[0] === '/') return posix.join(root, base.slice(1))
+  if (base.startsWith('./')) return posix.join(dir, base.slice(2))
+  if (base.startsWith('../')) return posix.join(dir, base)
+
+  const resolved = normalizePath((await resolveId(base, importer)) || base)
+  if (isAbsolute(resolved)) {
+    return resolved
+  }
+
+  throw new Error(
+    `Invalid glob base: "${base}" (resolved: "${resolved}"). It must start with '/' or './' or '../'.`,
   )
 }
 

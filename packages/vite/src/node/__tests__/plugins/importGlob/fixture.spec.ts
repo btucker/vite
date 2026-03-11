@@ -65,6 +65,50 @@ describe('fixture', async () => {
         "[Error: In virtual modules, all globs must start with '/']",
       )
     }
+
+    try {
+      await transformGlobImport(
+        "import.meta.glob('/modules/*.ts', { base: './modules' })",
+        'virtual:module',
+        root,
+        resolveId,
+      )
+      expect('no error').toBe('should throw an error')
+    } catch (err) {
+      expect(err).toMatchInlineSnapshot(
+        "[Error: In virtual modules, the glob base must start with '/']",
+      )
+    }
+  })
+
+  it('rewrites keys relative to the base option', async () => {
+    const id = resolve(__dirname, './fixture.spec.ts')
+
+    expect(
+      (
+        await transformGlobImport(
+          "const modules = import.meta.glob('./fixture-a/modules/*.ts', { base: './fixture-a/modules' })",
+          id,
+          root,
+          resolveId,
+        )
+      )?.s.toString(),
+    ).toMatchInlineSnapshot(`
+      "const modules = /* #__PURE__ */ Object.assign({"./a.ts": () => import("./fixture-a/modules/a.ts"),"./b.ts": () => import("./fixture-a/modules/b.ts"),"./index.ts": () => import("./fixture-a/modules/index.ts")})"
+    `)
+
+    expect(
+      (
+        await transformGlobImport(
+          "const modules = import.meta.glob('/fixture-a/modules/*.ts', { base: '/fixture-a' })",
+          id,
+          root,
+          resolveId,
+        )
+      )?.s.toString(),
+    ).toMatchInlineSnapshot(`
+      "const modules = /* #__PURE__ */ Object.assign({"./modules/a.ts": () => import("./fixture-a/modules/a.ts"),"./modules/b.ts": () => import("./fixture-a/modules/b.ts"),"./modules/index.ts": () => import("./fixture-a/modules/index.ts")})"
+    `)
   })
 
   it('transform with restoreQueryExtension', async () => {

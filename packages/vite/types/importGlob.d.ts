@@ -19,6 +19,10 @@ export interface ImportGlobOptions<
    */
   import?: string
   /**
+   * Make the returned keys relative to this base directory.
+   */
+  base?: string
+  /**
    * Custom queries
    */
   query?: string | Record<string, string | number | boolean>

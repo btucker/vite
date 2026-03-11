@@ -141,6 +141,31 @@ describe('parse positives', async () => {
     `)
   })
 
+  it('options base', async () => {
+    expect(
+      await run(`
+    const modules = import.meta.glob(
+      './modules/*.ts',
+      {
+        base: './modules',
+      }
+    )
+    `),
+    ).toMatchInlineSnapshot(`
+      [
+        {
+          "globs": [
+            "./modules/*.ts",
+          ],
+          "options": {
+            "base": "./modules",
+          },
+          "start": 21,
+        },
+      ]
+    `)
+  })
+
   it('object properties - 1', async () => {
     expect(
       await run(`
@@ -344,6 +369,11 @@ describe('parse negatives', async () => {
       await runError('import.meta.glob("hey", { eager: 123 })'),
     ).toMatchInlineSnapshot(
       '[Error: Expected glob option "eager" to be of type boolean, but got number]',
+    )
+    expect(
+      await runError('import.meta.glob("hey", { base: 123 })'),
+    ).toMatchInlineSnapshot(
+      '[Error: Expected glob option "base" to be of type string, but got number]',
     )
   })
 
